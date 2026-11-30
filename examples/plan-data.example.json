@@ -1,0 +1,155 @@
+{
+ "title": "My video",
+ "clip": "my-video.mp4",
+ "length": 8.0,
+ "source": "my video (vertical, 1080x1920, 30 fps)",
+ "style": "Arthur Brooks playbook + Skylight scene types, red palette from the footage",
+ "cats": [
+  "On-Screen Caption",
+  "B-Roll + Text",
+  "Painting",
+  "Line + Text",
+  "Text-Centric",
+  "Object + Text",
+  "Graphs + Statistics",
+  "World (Skylight)",
+  "Light-Paper Animation (Skylight)"
+ ],
+ "beats": [
+  {
+   "n": 1,
+   "start": 0.0,
+   "end": 2.367,
+   "first": 0,
+   "last": 7,
+   "script": "your first words here the key phrase lands",
+   "note": "The hook: the claim lands in the first second, before anything else.",
+   "camera": "Face, locked. Locked camera (no tracking needed: the source is already 9:16).",
+   "options": [
+    {
+     "letter": "A",
+     "title": "Face + glitch hook",
+     "cat": "On-Screen Caption",
+     "catn": 1,
+     "kind": "A-roll + captions",
+     "desc": "Your face; the key words glitch in letter by letter, under your face.",
+     "ref": "V05-A09",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    },
+    {
+     "letter": "B",
+     "title": "Card hook",
+     "cat": "Text-Centric",
+     "catn": 6,
+     "kind": "Cut-away scene",
+     "desc": "Clean paper card: small lead-in, huge key phrase, in dark ink.",
+     "ref": "V02-A07",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    },
+    {
+     "letter": "C",
+     "title": "Face + highlight box",
+     "cat": "On-Screen Caption",
+     "catn": 1,
+     "kind": "A-roll + captions",
+     "desc": "Face with a static punch-in; the key phrase sits in a highlight box.",
+     "ref": "V06-A23",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "start": 2.367,
+   "end": 4.767,
+   "first": 8,
+   "last": 15,
+   "script": "now then two things are said in one",
+   "note": "The middle: two things said in one breath. Light-paper animations count them on the voice.",
+   "camera": "Face, locked. Locked camera (no tracking needed: the source is already 9:16).",
+   "options": [
+    {
+     "letter": "A",
+     "title": "Two orbs merge",
+     "cat": "Light-Paper Animation (Skylight)",
+     "catn": 12,
+     "kind": "Cut-away scene",
+     "desc": "Light paper: two labelled orbs drift, then merge into one on the second word.",
+     "ref": "SKY-orbs",
+     "refTitle": "Skylight scene type",
+     "thumb": ""
+    },
+    {
+     "letter": "B",
+     "title": "Face + pill",
+     "cat": "On-Screen Caption",
+     "catn": 1,
+     "kind": "A-roll + captions",
+     "desc": "Face only; the key word pops in a rounded pill.",
+     "ref": "V06-A24",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    },
+    {
+     "letter": "C",
+     "title": "Tiles light up",
+     "cat": "Light-Paper Animation (Skylight)",
+     "catn": 12,
+     "kind": "Cut-away scene",
+     "desc": "Light paper: four tiles light up one by one on the words.",
+     "ref": "SKY-days",
+     "refTitle": "Skylight scene type",
+     "thumb": ""
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "start": 4.767,
+   "end": 8.0,
+   "first": 16,
+   "last": 23,
+   "script": "breath light paper counts them and finally comment",
+   "note": "The call to action: the one word people should comment is the biggest thing on screen.",
+   "camera": "Face, locked. Locked camera (no tracking needed: the source is already 9:16).",
+   "options": [
+    {
+     "letter": "A",
+     "title": "Face + keyword box",
+     "cat": "On-Screen Caption",
+     "catn": 1,
+     "kind": "A-roll + captions",
+     "desc": "Face; the keyword in a highlight box.",
+     "ref": "V06-A23",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    },
+    {
+     "letter": "B",
+     "title": "Card keyword",
+     "cat": "Text-Centric",
+     "catn": 6,
+     "kind": "Cut-away scene",
+     "desc": "Paper card: huge keyword, small words around it.",
+     "ref": "V02-A07",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    },
+    {
+     "letter": "C",
+     "title": "Brand card",
+     "cat": "Text-Centric",
+     "catn": 6,
+     "kind": "Cut-away scene",
+     "desc": "Brand-colour card: keyword in white.",
+     "ref": "V02-A46",
+     "refTitle": "Arthur Brooks library",
+     "thumb": ""
+    }
+   ]
+  }
+ ]
+}

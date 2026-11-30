@@ -1,0 +1,653 @@
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap">
+<style>
+/* Layout: one column of glass beat cards. Each card = plan + chat-style composers + options (left) | script, your take, reel note (right).
+   Look: soft blue-grey light, frosted glass panels, rounded everything. Brand: white base, orange accent, a little blue (templates/board/brand.json). */
+:root{
+  --ink:#14202c; --muted:#56687b; --faint:#8798aa;
+  --orange:#FF6B00; --orange-ink:#B84700; --orange-soft:rgba(255,107,0,.13);
+  --blue:#2F6BFF; --blue-ink:#1D4ED8; --blue-soft:rgba(47,107,255,.13);
+  --glass:rgba(255,255,255,.52); --glass2:rgba(255,255,255,.74); --glass3:rgba(255,255,255,.34);
+  --edge:rgba(255,255,255,.82); --line:rgba(40,72,104,.13);
+  --shadow:0 22px 60px rgba(46,74,104,.16),0 2px 6px rgba(46,74,104,.06);
+  --bg:radial-gradient(1100px 640px at 8% -8%,rgba(47,107,255,.24),transparent 62%),radial-gradient(900px 560px at 104% 6%,rgba(255,107,0,.15),transparent 58%),linear-gradient(162deg,#b6c7d7 0%,#d9e4ec 46%,#eaf1f3 100%);
+  --seg-a:rgba(255,255,255,.78); --seg-o:rgba(47,107,255,.22); --seg-c:linear-gradient(135deg,#2F6BFF,#5B8CFF);
+  --lbbg:rgba(10,18,28,.84);
+  --sans:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#eaf1f8; --muted:#a5b4c4; --faint:#7a8b9e;
+  --orange:#FF8A3D; --orange-ink:#FFB27A; --orange-soft:rgba(255,138,61,.16);
+  --blue:#6C9BFF; --blue-ink:#9DBBFF; --blue-soft:rgba(108,155,255,.18);
+  --glass:rgba(28,40,56,.58); --glass2:rgba(34,48,66,.78); --glass3:rgba(28,40,56,.4);
+  --edge:rgba(255,255,255,.12); --line:rgba(255,255,255,.12);
+  --shadow:0 22px 60px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);
+  --bg:radial-gradient(1100px 640px at 8% -8%,rgba(47,107,255,.28),transparent 62%),radial-gradient(900px 560px at 104% 6%,rgba(255,107,0,.16),transparent 58%),linear-gradient(162deg,#0d1622 0%,#14202e 50%,#1a2837 100%);
+  --seg-a:rgba(255,255,255,.14); --seg-o:rgba(108,155,255,.32); --seg-c:linear-gradient(135deg,#3b73ff,#6C9BFF);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#eaf1f8; --muted:#a5b4c4; --faint:#7a8b9e;
+  --orange:#FF8A3D; --orange-ink:#FFB27A; --orange-soft:rgba(255,138,61,.16);
+  --blue:#6C9BFF; --blue-ink:#9DBBFF; --blue-soft:rgba(108,155,255,.18);
+  --glass:rgba(28,40,56,.58); --glass2:rgba(34,48,66,.78); --glass3:rgba(28,40,56,.4);
+  --edge:rgba(255,255,255,.12); --line:rgba(255,255,255,.12);
+  --shadow:0 22px 60px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.2);
+  --bg:radial-gradient(1100px 640px at 8% -8%,rgba(47,107,255,.28),transparent 62%),radial-gradient(900px 560px at 104% 6%,rgba(255,107,0,.16),transparent 58%),linear-gradient(162deg,#0d1622 0%,#14202e 50%,#1a2837 100%);
+  --seg-a:rgba(255,255,255,.14); --seg-o:rgba(108,155,255,.32); --seg-c:linear-gradient(135deg,#3b73ff,#6C9BFF);
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg) fixed;background-color:#d9e4ec;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;font-weight:400;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.glass{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass2)}}
+.card{border-radius:32px}
+header.top{padding:30px 32px 26px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:clamp(28px,4.4vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+h1 em{font-style:normal;color:var(--orange);background:linear-gradient(90deg,var(--orange),var(--blue));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.meta{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--muted);font-size:13.5px;font-weight:300}
+.meta b{color:var(--ink);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{font-size:13px;padding:8px 16px;border-radius:999px;background:var(--blue-soft);color:var(--blue-ink);font-weight:500}
+.pill[data-state="saving"]{opacity:.85}
+.pill[data-state="off"]{background:var(--glass2);color:var(--orange-ink)}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(46,74,104,.1);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(46,74,104,.16)}
+.btn.primary{background:var(--orange);border-color:transparent;color:#fff}
+.btn svg{flex:none}
+.btn:focus-visible,.seg:focus-visible,.use:focus-visible,.useown:focus-visible,.playbtn:focus-visible,textarea:focus-visible,.attach:focus-visible,.ovbtn:focus-visible,.ovtools button:focus-visible,.thumb:focus-visible,.pfull:focus-visible,.pdl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tl-label,.lbl{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tl-label{margin-top:6px}
+.tl{display:flex;gap:4px;width:100%;min-width:0}
+.seg{border:1px solid var(--edge);height:42px;border-radius:15px;min-width:0;color:var(--ink);font-size:12.5px;font-weight:600;background:var(--seg-a);padding:0;overflow:hidden;white-space:nowrap;transition:transform .15s}
+.seg:hover{transform:translateY(-2px)}
+.seg[data-kind="Overlay on A-roll"]{background:var(--seg-o)}
+.seg[data-kind="Cut-away scene"]{background:var(--seg-c);color:#fff;border-color:transparent}
+.seg[data-kind="own"]{background:var(--glass2);color:var(--orange-ink);box-shadow:inset 0 0 0 2px var(--orange)}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap} .ticks span:first-child{transform:none} .ticks span:last-child{transform:translateX(-100%)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--seg-a);box-shadow:inset 0 0 0 1px var(--line)}
+.legend i.o{background:var(--seg-o)} .legend i.c{background:var(--seg-c)} .legend i.w{background:transparent;box-shadow:inset 0 0 0 2px var(--orange)}
+.beat{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);overflow:hidden;scroll-margin-top:16px}
+.beat-main{padding:26px 28px 28px;display:flex;flex-direction:column;gap:14px;min-width:0;container-type:inline-size}
+.beat-side{background:var(--glass3);padding:26px 24px 28px;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:14px 18px;align-content:start;border-left:1px solid var(--edge);min-width:0}
+.beat h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.beat h2 .t{font-size:15px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.beat h2 .status:empty{display:none}
+.beat h2 .status{font-size:12px;font-weight:600;color:var(--blue-ink);background:var(--blue-soft);padding:4px 11px;border-radius:999px}
+/* chat-style composer: attachments above the text, a paperclip under it. Paste, drop or click. */
+.composer{border-radius:26px;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 10px 30px rgba(46,74,104,.1);padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;transition:box-shadow .2s,border-color .2s}
+.composer:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft),0 10px 30px rgba(46,74,104,.12)}
+.composer.drop{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft),0 10px 30px rgba(46,74,104,.12)}
+.composer textarea{width:100%;min-height:58px;max-height:280px;resize:none;border:0;background:transparent;padding:6px 4px;font:inherit;font-size:14.5px;color:var(--ink);outline:none}
+.composer textarea::placeholder{color:var(--faint)}
+.composer textarea:focus-visible{outline:none}
+.tray{display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px 2px}
+.tray:empty{display:none}
+.att{position:relative;margin:0;width:96px;flex:none}
+.att .thumb{display:block;position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0c1622;padding:0;cursor:zoom-in}
+.att .thumb img,.att .thumb video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.att .badge{position:absolute;left:7px;bottom:7px;display:flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;background:rgba(10,18,28,.62);color:#fff;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.att .badge svg{width:11px;height:11px}
+.att .x{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:2px solid var(--glass2);background:var(--ink);color:var(--glass2);display:grid;place-items:center;padding:0}
+.att .x svg{width:12px;height:12px}
+.att .x:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.att .nm{margin-top:5px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att .ask{display:none;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.att.confirm .ask{display:block} .att.confirm .nm{display:none}
+.att .yes,.att .no{border:0;background:none;padding:0 2px;font:inherit;font-weight:700;color:var(--blue-ink)}
+.att .yes{color:var(--orange-ink)}
+.att.busy .thumb{opacity:.7}
+.att.busy .badge{background:var(--orange)}
+.cbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:2px}
+.attach{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);display:grid;place-items:center;padding:0;color:var(--blue-ink);transition:background .15s,transform .15s}
+.attach:hover{background:var(--blue-soft);transform:translateY(-1px)}
+.chint{font-size:12px;color:var(--faint);font-weight:300}
+.refmsg{font-size:12.5px;color:var(--muted)}
+.refmsg.err{color:var(--orange-ink)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opt{border:1px solid var(--edge);border-radius:26px;padding:13px;display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;background:var(--glass2);align-content:start;box-shadow:0 10px 28px rgba(46,74,104,.09);transition:transform .18s,box-shadow .18s}
+.opt:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(46,74,104,.15)}
+.opt.chosen{box-shadow:0 0 0 2px var(--orange),0 16px 40px rgba(255,107,0,.2)}
+.ov{position:relative;width:116px;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0c1622;align-self:start}
+.ov img,.ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ovbtn{position:absolute;inset:0;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.ovplay{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;transition:opacity .15s}
+.ovplay::before{content:"";margin-left:4px;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.ov.playing:not(.paused) .ovplay{opacity:0}
+.ov.playing:not(.paused):hover .ovplay{opacity:1}
+.ov.playing:not(.paused):hover .ovplay::before{margin-left:0;width:12px;height:16px;border:0;border-left:4px solid #fff;border-right:4px solid #fff;box-sizing:border-box}
+.ovtools{position:absolute;right:6px;top:6px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.ovtools button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,18,28,.5);color:#fff;display:grid;place-items:center;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ovtools button:hover{background:var(--orange);border-color:transparent}
+.ovtools svg{width:15px;height:15px}
+.ovt{position:absolute;right:7px;bottom:10px;font-size:11px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+.ovtag{position:absolute;left:7px;top:7px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(10,18,28,.55);padding:3px 8px;border-radius:999px;pointer-events:none;z-index:2}
+.ovbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28);pointer-events:none}
+.ovbar b{position:absolute;inset:0 auto 0 0;width:0;background:var(--orange)}
+.opt h3{margin:0 0 4px;font-size:14.5px;font-weight:700;line-height:1.25;text-wrap:balance}
+.opt .cat{font-size:12px;color:var(--blue-ink);font-weight:500;line-height:1.35;margin-bottom:6px}
+.opt p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;font-weight:300}
+.opt .ref{font-size:11.5px;color:var(--faint);margin-top:6px}
+.opt .row{grid-column:1/-1;display:flex;gap:8px;justify-content:center;margin-top:4px}
+.mine{font-size:12px;color:var(--blue-ink);background:var(--blue-soft);border-radius:999px;padding:5px 12px;font-weight:600}
+.use,.useown{border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:999px;padding:5px 15px;font-size:12.5px;font-weight:600;transition:background .15s}
+.use:hover,.useown:hover{background:var(--orange-soft)}
+.opt.chosen .use,.ownplan.chosen .useown{background:var(--orange);border-color:transparent;color:#fff}
+.ownplan{border:1px dashed var(--line);border-radius:28px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;background:var(--glass3)}
+.ownplan.chosen{border-style:solid;border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset,0 14px 36px rgba(255,107,0,.14)}
+.ownhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ownplan h3{margin:0 0 2px;font-size:14.5px;font-weight:700;line-height:1.25}
+.ownplan .cat{font-size:12.5px;color:var(--muted);font-weight:300}
+.useown{flex:none}
+.script{grid-column:1;margin:0;font-size:17px;line-height:1.45;font-weight:500;letter-spacing:-.005em}
+.side-lbl{grid-column:1}
+.pcol{grid-column:2;grid-row:1/span 4;display:flex;flex-direction:column;gap:8px;align-self:start}
+.player{position:relative;width:170px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#0c1622;box-shadow:0 14px 34px rgba(46,74,104,.2)}
+.player img,.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.playbtn{position:absolute;inset:0;border:0;background:transparent;display:flex;align-items:flex-end;padding:0}
+.playbar{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:11.5px;font-variant-numeric:tabular-nums}
+.playbar .tri{width:0;height:0;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.playbar .track{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px;position:relative;overflow:hidden}
+.playbar .track b{position:absolute;inset:0 auto 0 0;width:0;background:var(--orange)}
+.ptools{display:flex;gap:6px;flex-wrap:wrap}
+.ptools button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:var(--glass2);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--ink)}
+.ptools button:hover{background:var(--orange-soft)}
+.ptools svg{width:13px;height:13px}
+.note{grid-column:1;margin:0;font-size:13px;color:var(--muted);line-height:1.55;font-weight:300}
+.cam{grid-column:1;margin:0;font-size:12.5px;color:var(--blue-ink)}
+.credit{font-size:13px;color:var(--muted)}
+.credit b{color:var(--ink)}
+.credit a{color:var(--blue-ink);font-weight:600;text-decoration:none}
+.credit a:hover{text-decoration:underline}
+.wm{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);background:var(--glass2);border:1px solid var(--edge);border-radius:999px;padding:6px 13px;text-decoration:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wm:hover{color:var(--blue-ink)}
+footer{font-size:12.5px;color:var(--muted);padding:22px 28px;display:flex;flex-direction:column;gap:6px;font-weight:300}
+footer a{color:var(--blue-ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.packmsg{font-size:12.5px;color:var(--muted)}
+.steps{font-size:13.5px;color:var(--muted);line-height:1.5;font-weight:300}
+.steps b{color:var(--ink);font-weight:600}
+.beat-main.drop .composer{border-color:var(--orange)}
+.review{border:1px solid var(--blue);border-radius:26px;padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;background:var(--blue-soft)}
+.review .ov{width:150px}
+.review p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.rvbtns{display:flex;gap:8px;flex-wrap:wrap}
+.approve{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700}
+.review.ok .approve{background:var(--glass2);color:var(--blue-ink)}
+.more{border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600}
+.lightbox{position:fixed;inset:0;z-index:50;background:var(--lbbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lightbox[hidden]{display:none}
+.lbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;color:#fff;font-size:13px;max-width:100%}
+.lbbar .lbname{font-weight:600;overflow-wrap:anywhere}
+.lbbar .lbinfo{color:rgba(255,255,255,.7)}
+.lbbar a,.lbbar button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:#14202c;font:inherit;font-weight:700;padding:7px 14px;cursor:pointer;text-decoration:none}
+.lbbar .lbdl{background:var(--orange);color:#fff}
+.lbbar svg{width:14px;height:14px}
+.lbstage{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:0}
+.lightbox img,.lightbox video{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;border-radius:20px;background:#000}
+.lightbox video{max-height:calc(100vh - 120px)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--glass2);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+@media (max-width:1180px){.beat{grid-template-columns:minmax(0,1fr)}.beat-side{border-left:0;border-top:1px solid var(--edge)}}
+@container (max-width:760px){.opts{grid-template-columns:minmax(0,1fr)}.opt{grid-template-columns:120px minmax(0,1fr)}.ov{width:120px}.opt .row{grid-column:2;justify-content:flex-start}}
+@media (max-width:520px){header.top,.beat-main,.beat-side{padding-inline:16px}.beat-side{grid-template-columns:minmax(0,1fr)}.pcol{grid-column:1;grid-row:auto}.player{width:min(220px,100%)}.seg{font-size:0}.review{grid-template-columns:minmax(0,1fr)}.review .ov{width:min(200px,100%)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<div class="wrap">
+  <header class="glass card top">
+    <h1 id="ptitle">Edit <em>plan</em></h1>
+    <div class="credit">Made by <b>@ond.finds</b> &#xb7; <a href="https://www.instagram.com/ond.finds/" target="_blank" rel="noopener">Instagram</a> &#xb7; <a href="https://www.tiktok.com/@ond.finds" target="_blank" rel="noopener">TikTok</a></div>
+    <div class="meta" id="meta"></div>
+    <div class="actions"><span class="pill" id="savepill" data-state="idle" role="status">Connecting&#x2026;</span><button class="btn primary" id="copy" type="button">Copy Plan + files</button><button class="btn" id="dlall" type="button"></button><span class="packmsg" id="packmsg" role="status"></span></div>
+    <div class="steps" id="steps" role="status"></div>
+    <div class="tl-label">Beat timeline &#xb7; my suggested picks, updated by your choices</div>
+    <div class="tl" id="tl" role="list"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="legend"><span><i></i>A-roll + captions</span><span><i class="o"></i>Overlay on A-roll</span><span><i class="c"></i>Cut-away scene</span><span><i class="w"></i>Your own plan</span></div>
+  </header>
+  <div id="beats" class="wrap" style="gap:18px"></div>
+  <footer class="glass card" id="foot"></footer>
+  <a class="wm" href="https://www.instagram.com/ond.finds/" target="_blank" rel="noopener" aria-label="Made by @ond.finds on Instagram">Made by @ond.finds</a>
+  <div class="lightbox" id="lb" hidden role="dialog" aria-modal="true" aria-label="Full view">
+    <div class="lbbar"><span class="lbname"></span><span class="lbinfo"></span><button class="lbdl" type="button"></button><a class="lbopen" target="_blank" rel="noopener">Open original</a><button class="lbclose" type="button">Close</button></div>
+    <div class="lbstage"><img alt="" hidden><video controls playsinline hidden></video></div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<video id="player" src="media/clip.mp4" playsinline preload="metadata" hidden></video>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script id="plan-data" type="application/json">__PLAN_DATA__</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const D = JSON.parse($("#plan-data").textContent);
+const LEN = parseFloat(D.length) || Math.max(1, ...D.beats.map(b => b.end));   // seconds; accepts 53.0 or "53.0 s"
+const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, "0")}`; };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const safe = t => String(t || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 60) || "file";
+const mb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const dur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const blobUrl = id => (window.__blobMap && window.__blobMap[id]) || "/_blob/" + id;   // the map is only used by local tests
+const sv = (d, extra = "") => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const IC = {
+  clip: sv('<path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.8 1.8 0 01-2.5-2.5l7.9-7.9"/>'),
+  full: sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  dl: sv('<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+};
+const state = {};
+D.beats.forEach(b => state[b.n] = { pick: null, note: "", own: "", refs: [], ownRefs: [], approved: null });
+const PICKS = ["A", "B", "C", "own"];
+let assets = null, downloads = null;
+const okId = id => typeof id === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(id);
+const num = v => Number.isFinite(v) && v >= 0 ? v : 0;
+const normRef = r => typeof r === "string" ? (okId(r) ? { id: r, name: "", type: "", bytes: 0, w: 0, h: 0, dur: 0 } : null)
+  : r && okId(r.id) ? { id: r.id, name: typeof r.name === "string" ? r.name.slice(0, 120) : "", type: typeof r.type === "string" ? r.type.slice(0, 40) : "", bytes: num(r.bytes), w: num(r.w), h: num(r.h), dur: num(r.dur) } : null;
+const isVideo = r => String(r.type || "").startsWith("video/");
+const IMG_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"], VID_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+const ACCEPT = IMG_TYPES.concat(VID_TYPES).join(",");
+const EXT = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm" };
+const MAXREFS = 12, MAXBYTES = 20 * 1024 * 1024;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+// ---------- header
+document.getElementById("ptitle").innerHTML = esc(D.title || "Edit") + " <em>edit plan</em>";
+$("#meta").innerHTML = `<span><b>Clip</b> ${esc(D.clip)}</span><span><b>Length</b> ${LEN.toFixed(1)} s &#xb7; ${D.beats.length} beats</span><span><b>Source</b> ${esc(D.source)}</span><span><b>Style</b> ${esc(D.style)}</span>`;
+$("#dlall").innerHTML = IC.dl + " Download all videos";
+const tl = $("#tl");
+D.beats.forEach(b => {
+  const s = document.createElement("button"); s.className = "seg"; s.type = "button"; s.id = "seg-" + b.n; s.setAttribute("role", "listitem");
+  s.style.flex = `${(b.end - b.start).toFixed(3)} 1 0`; s.textContent = b.n; s.title = `Beat ${b.n} · ${fmt(b.start)}–${fmt(b.end)}`;
+  s.addEventListener("click", () => document.getElementById("beat-" + pad(b.n)).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+  tl.appendChild(s);
+});
+[0, LEN / 4, LEN / 2, LEN * 3 / 4, LEN].forEach(t => { const sp = document.createElement("span"); sp.style.left = (t / LEN * 100) + "%"; sp.textContent = Math.round(t) + " s"; $("#ticks").appendChild(sp); });
+// ---------- beats
+const composer = (n, field, id, label, ph) => `<div class="composer" data-n="${n}" data-field="${field}">
+    <div class="tray"></div>
+    <label class="sr" for="${id}">${label} for beat ${n}</label>
+    <textarea id="${id}" rows="2" placeholder="${ph}"></textarea>
+    <div class="cbar"><button class="attach" type="button" aria-label="Add images or videos" title="Add images or videos">${IC.clip}</button>
+      <span class="chint">Click the paperclip, paste or drop. Images and videos, up to 20 MB each.</span><span class="refmsg" role="status"></span>
+      <input class="rfile" type="file" accept="${ACCEPT}" multiple hidden></div></div>`;
+const tools = () => `<span class="ovtools"><button class="ovfull" type="button" aria-label="Full view" title="Full view">${IC.full}</button><button class="ovdl" type="button" aria-label="Download" title="Download">${IC.dl}</button></span>`;
+const box = $("#beats");
+D.beats.forEach(b => {
+  const sec = document.createElement("section"); sec.className = "glass card beat"; sec.id = "beat-" + pad(b.n);
+  sec.innerHTML = `
+  <div class="beat-main">
+    <h2>Beat ${b.n} <span class="t">${fmt(b.start)} – ${fmt(b.end)}</span> <span class="status" id="st-${b.n}"></span></h2>
+    <div class="lbl">Changes for this beat</div>
+    ${composer(b.n, "refs", "note-" + b.n, "Your changes", "Tell me what to change. Paste or drop reference images and videos right here.")}
+    <div class="lbl">Design options · tap a preview to play it with your audio</div>
+    <div class="opts">${b.options.map(o => `
+      <article class="opt" data-letter="${o.letter}">
+        <div class="ov" data-src="opts/b${pad(b.n)}${o.letter.toLowerCase()}.mp4" data-file="beat-${pad(b.n)}_option-${o.letter}_${esc(safe(o.title))}.mp4" data-name="Beat ${b.n}, option ${o.letter}: ${esc(o.title)}"><img src="opts/b${pad(b.n)}${o.letter.toLowerCase()}.jpg" alt="Preview frame: ${esc(o.title)}" loading="lazy" width="116" height="206">
+          <span class="ovtag">${o.letter === "A" ? "Built" : "Preview"}</span><button class="ovbtn" type="button" aria-label="Play preview of option ${o.letter}: ${esc(o.title)}"><span class="ovplay"></span></button>${tools()}
+          <span class="ovt">${(b.end - b.start).toFixed(1)} s</span><span class="ovbar"><b></b></span></div>
+        <div><h3>${o.letter} · ${o.title}</h3><div class="cat">${o.cat} · ${o.kind}</div><p>${o.desc}</p><div class="ref">Ref ${o.ref}${o.refTitle ? " · " + o.refTitle : ""}</div></div>
+        <div class="row">${o.letter === "A" ? '<span class="mine">My pick</span>' : ""}<button class="use" type="button" data-letter="${o.letter}">Use this</button></div>
+      </article>`).join("")}</div>
+    <div class="ownplan" id="ownc-${b.n}">
+      <div class="ownhead"><div><h3>D · My own plan</h3><div class="cat">None of these fit? Describe the scene you want instead.</div></div>
+        <button class="useown" type="button" aria-pressed="false">Use my own plan</button></div>
+      ${composer(b.n, "ownRefs", "own-" + b.n, "Your own plan", "Describe your own design: the scene type, what is on screen, the words, the footage and how it moves. Add reference images or videos for it with the paperclip.")}
+    </div>
+    ${b.rev ? `<div class="review" id="rv-${b.n}">
+      <div class="ov" data-src="rev/b${pad(b.n)}-v${b.rev.v}.mp4" data-file="beat-${pad(b.n)}_revised-v${b.rev.v}.mp4" data-name="Beat ${b.n}, revised v${b.rev.v}"><img src="rev/b${pad(b.n)}-v${b.rev.v}.jpg" alt="Frame from revised beat ${b.n}" loading="lazy" width="150" height="267">
+        <span class="ovtag">Revised v${b.rev.v}</span><button class="ovbtn" type="button" aria-label="Play revised beat ${b.n}"><span class="ovplay"></span></button>${tools()}
+        <span class="ovt">${b.rev.dur.toFixed(1)} s</span><span class="ovbar"><b></b></span></div>
+      <div><div class="lbl">Revised scene · v${b.rev.v}</div><p>${esc(b.rev.what)}</p>
+        <div class="rvbtns"><button class="approve" type="button">Approve</button><button class="more" type="button">Needs more changes</button></div></div>
+    </div>` : ""}
+  </div>
+  <aside class="beat-side">
+    <div class="lbl side-lbl">Script</div>
+    <p class="script">${b.script}</p>
+    <div class="pcol"><div class="player" id="pl-${b.n}"><img src="posters/b${pad(b.n)}.jpg" alt="Frame from beat ${b.n}" loading="lazy">
+      <button class="playbtn" type="button" aria-label="Play beat ${b.n}"><span class="playbar"><span class="tri"></span><span class="track"><b></b></span><span class="tc">${fmt(b.start)} / ${fmt(b.end)}</span></span></button></div>
+      <div class="ptools"><button class="pfull" type="button" data-n="${b.n}">${IC.full} Full view</button><button class="pdl" type="button">${IC.dl} Your take</button></div></div>
+    <div class="lbl side-lbl">Seen in the reels</div>
+    <p class="note">${b.note}</p>
+    <p class="cam">Camera: ${b.camera}</p>
+  </aside>`;
+  box.appendChild(sec);
+});
+$("#foot").innerHTML = `<div class="credit">This plan page and the edit-plan workflow were created by <b>@ond.finds</b> · <a href="https://www.instagram.com/ond.finds/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@ond.finds" target="_blank" rel="noopener">TikTok</a></div>
+<div><b style="color:var(--ink)">Copy Plan + files</b> copies the plan text and saves a zip with your reference images and videos (original files) and the video each beat uses. <b style="color:var(--ink)">Download all videos</b> saves every preview, revised scene and your take in one zip.</div>
+<div><b style="color:var(--ink)">How this plan is used.</b> Tap a preview to watch that design with your audio, use the corner buttons for full view or download, then pick one with “Use this” or write your own plan. Paste or drop reference images and videos into any text box. “Built” is the scene in the current edit; “Preview” is a draft of the alternative. Anything you leave untouched stays on “My pick”.</div>${D.credits ? `<div>${esc(D.credits)}</div>` : ""}`;
+// ---------- render state
+function chosen(b) { const p = state[b.n].pick; return b.options.find(o => o.letter === p) || null; }
+function grow(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 280) + "px"; }
+function render(n) {
+  const b = D.beats.find(x => x.n === n), st = state[n], sec = document.getElementById("beat-" + pad(n));
+  sec.querySelectorAll(".opt").forEach(el => { const on = el.dataset.letter === st.pick; el.classList.toggle("chosen", on); el.querySelector(".use").textContent = on ? "Using this" : "Use this"; el.querySelector(".use").setAttribute("aria-pressed", on); });
+  const ta = document.getElementById("note-" + n); if (document.activeElement !== ta && ta.value !== st.note) { ta.value = st.note; grow(ta); }
+  const isOwn = st.pick === "own", oc = document.getElementById("ownc-" + n), ot = document.getElementById("own-" + n);
+  oc.classList.toggle("chosen", isOwn); oc.querySelector(".useown").textContent = isOwn ? "Using my own plan" : "Use my own plan"; oc.querySelector(".useown").setAttribute("aria-pressed", isOwn);
+  if (document.activeElement !== ot && ot.value !== st.own) { ot.value = st.own; grow(ot); }
+  const c = chosen(b), ok = b.rev && st.approved === b.rev.v;
+  $("#st-" + n).textContent = b.rev ? (ok ? `Approved v${b.rev.v}` : "Revised: review it") : isOwn ? "Own plan" : c ? `Chosen: ${c.letter}` : (st.note.trim() ? "Changes noted" : "");
+  const kind = isOwn ? "own" : (c || b.options[0]).kind; const seg = document.getElementById("seg-" + n); seg.dataset.kind = kind; seg.textContent = ok ? n + " ✓" : n;
+  const rv = document.getElementById("rv-" + n);
+  if (rv) { rv.classList.toggle("ok", ok); rv.querySelector(".approve").textContent = ok ? "Approved ✓" : "Approve"; rv.querySelector(".approve").setAttribute("aria-pressed", ok); }
+  renderRefs(n, "refs"); renderRefs(n, "ownRefs"); renderSteps();
+}
+const comp = (n, field) => document.querySelector(`.composer[data-n="${n}"][data-field="${field}"]`);
+function renderRefs(n, field) {
+  const wrap = comp(n, field), tray = wrap.querySelector(".tray");
+  const have = [...tray.querySelectorAll(".att[data-id]")].map(el => el.dataset.id).join(), refs = state[n][field], pending = [...tray.querySelectorAll(".att.busy")];
+  if (have === refs.map(r => r.id).join() && !pending.length) return;
+  tray.textContent = "";
+  refs.forEach(r => {
+    const t = document.createElement("figure"); t.className = "att"; t.dataset.id = r.id; const label = r.name || (isVideo(r) ? "Reference video" : "Reference image"), src = blobUrl(r.id);
+    t.innerHTML = `<button class="thumb" type="button" aria-label="View ${esc(label)}">${isVideo(r) ? `<video src="${src}#t=0.2" muted playsinline preload="metadata"></video><span class="badge">${IC.play}${r.dur ? dur(r.dur) : "video"}</span>` : `<img src="${src}" alt="${esc(label)}">`}</button>
+      <button class="x" type="button" aria-label="Remove ${esc(label)}"${assets ? "" : " hidden"}>${IC.x}</button>
+      <div class="nm" title="${esc(label)}">${esc(label)}</div>
+      <div class="ask">Remove? <button class="yes" type="button">Yes</button> <button class="no" type="button">No</button></div>`;
+    const bad = t.querySelector("img,video"); bad.addEventListener("error", () => { t.querySelector(".thumb").replaceWith(Object.assign(document.createElement("span"), { className: "refmsg err", textContent: "File missing" })); });
+    tray.appendChild(t);
+  });
+  pending.forEach(p => tray.appendChild(p));
+}
+function renderSteps() {
+  const withRev = D.beats.filter(b => b.rev), approved = withRev.filter(b => state[b.n].approved === b.rev.v).length, el = $("#steps");
+  if (!withRev.length) el.innerHTML = `<b>Step 1 of 3 · Pick and note changes.</b> Choose a design for each beat (or write your own plan under the options), type your changes in the box and paste, drop or attach reference images and videos. Then tell Claude your picks are in.`;
+  else if (approved < withRev.length) el.innerHTML = `<b>Step 2 of 3 · Review the revised scenes.</b> ${approved} of ${withRev.length} approved. Approve each one, or write more changes and press “Needs more changes”.`;
+  else el.innerHTML = `<b>Step 3 of 3 · Everything is approved.</b> Tell Claude to render the final video.`;
+}
+D.beats.forEach(b => render(b.n));
+// ---------- persistence
+const pill = $("#savepill");
+function setPill(s, txt) { pill.dataset.state = s; pill.textContent = txt; }
+let db = null, saving = 0; const timers = {}, inflight = {}, queued = {};
+async function save(n) {
+  if (!db) return;
+  if (inflight[n]) { queued[n] = true; return; }
+  inflight[n] = true; saving++; setPill("saving", "Saving…");
+  try { await db.collection("beats").doc("b" + pad(n)).set({ beat: n, pick: state[n].pick, note: state[n].note, own: state[n].own, refs: state[n].refs, ownRefs: state[n].ownRefs, approved: state[n].approved, updatedAt: new Date().toISOString() }); }
+  catch (e) { setPill("off", e && e.code === "invalid_argument" ? "You can view this plan but not save changes" : "Couldn't save. Check your connection, then edit again"); saving--; inflight[n] = false; return; }
+  saving--; inflight[n] = false;
+  if (queued[n]) { queued[n] = false; return save(n); }
+  if (!saving) setPill("ok", "Plan saves automatically");
+}
+function schedule(n, ms) { clearTimeout(timers[n]); timers[n] = setTimeout(() => save(n), ms); }
+box.addEventListener("click", e => {
+  const u = e.target.closest(".use"); if (!u) return;
+  const n = +u.closest(".beat").id.slice(5), b = D.beats.find(x => x.n === n), o = b.options.find(x => x.letter === u.dataset.letter);
+  const st = state[n], prevDescs = b.options.map(x => x.desc);
+  if (st.pick === o.letter) { st.pick = null; if (st.note === o.desc) st.note = ""; }
+  else { st.pick = o.letter; if (!st.note.trim() || prevDescs.includes(st.note)) st.note = o.desc; }
+  render(n); schedule(n, 0);
+});
+box.addEventListener("input", e => {
+  const t = e.target; if (t.tagName !== "TEXTAREA") return; let n;
+  if (t.id.startsWith("own-")) { n = +t.id.slice(4); const st = state[n]; st.own = t.value;
+    if (t.value.trim()) { if (st.pick !== "own") { const descs = D.beats.find(x => x.n === n).options.map(x => x.desc); if (descs.includes(st.note)) st.note = ""; } st.pick = "own"; }
+    else if (st.pick === "own") st.pick = null; }
+  else if (t.id.startsWith("note-")) { n = +t.id.slice(5); state[n].note = t.value; }
+  else return;
+  grow(t); render(n); setPill("saving", "Saving…"); schedule(n, 700);
+});
+box.addEventListener("click", e => {
+  const u = e.target.closest(".useown"); if (!u) return;
+  const n = +u.closest(".beat").id.slice(5), st = state[n], descs = D.beats.find(x => x.n === n).options.map(x => x.desc);
+  if (st.pick === "own") st.pick = null; else { st.pick = "own"; if (descs.includes(st.note)) st.note = ""; }
+  render(n); schedule(n, 0);
+  if (st.pick === "own" && !st.own.trim()) document.getElementById("own-" + n).focus();
+});
+(async () => {
+  const loading = setTimeout(() => setPill("off", "Saved choices can't be reached yet"), 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) { clearTimeout(loading); setPill("off", "Saving is off in this view. Choices last until you leave"); return; }
+  db.collection("beats").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(loading); if (!saving) setPill("ok", "Plan saves automatically"); }
+    snap.docs.forEach(d => { const v = d.data(); const n = v && +v.beat; if (!n || !state[n] || inflight[n] || timers[n] && document.activeElement && (document.activeElement.id === "note-" + n || document.activeElement.id === "own-" + n)) return;
+      state[n] = { pick: PICKS.includes(v.pick) ? v.pick : null, note: typeof v.note === "string" ? v.note : "", own: typeof v.own === "string" ? v.own.slice(0, 5000) : "", refs: Array.isArray(v.refs) ? v.refs.map(normRef).filter(Boolean).slice(0, MAXREFS) : [], ownRefs: Array.isArray(v.ownRefs) ? v.ownRefs.map(normRef).filter(Boolean).slice(0, MAXREFS) : [], approved: Number.isInteger(v.approved) ? v.approved : null }; render(n); });
+  }, err => { clearTimeout(loading); setPill("off", "Saved choices can't be reached right now"); });
+})();
+// ---------- reference files: images and videos, from the paperclip, paste or drop
+(async () => {
+  try { assets = window.claude && window.claude.use ? await window.claude.use("assets") : null; } catch (e) { assets = null; }
+  try { downloads = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { downloads = null; }
+  if (!assets) { document.querySelectorAll(".composer").forEach(c => { const m = c.querySelector(".refmsg"), r = state[+c.dataset.n][c.dataset.field]; if (!r.length) m.textContent = "Uploads work on the published page, for people who can edit it."; }); return; }
+  document.querySelectorAll(".att .x").forEach(x => x.hidden = false);
+})();
+function refMsg(n, field, text, err) { const m = comp(n, field).querySelector(".refmsg"); m.textContent = text || ""; m.classList.toggle("err", !!err); }
+function exactType(f) {   // the type the file already is; null when the store can't keep it as-is
+  const known = IMG_TYPES.concat(VID_TYPES);
+  if (known.includes(f.type)) return f.type;
+  return EXT[(String(f.name).split(".").pop() || "").toLowerCase()] || null;
+}
+function mediaMeta(f, type, url) {
+  return new Promise(res => {
+    if (type.startsWith("image/")) { const im = new Image(); im.onload = () => res({ w: im.naturalWidth, h: im.naturalHeight, dur: 0 }); im.onerror = () => res({ w: 0, h: 0, dur: 0 }); im.src = url; }
+    else { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; const done = x => { clearTimeout(tm); res(x); };
+      const tm = setTimeout(() => done({ w: 0, h: 0, dur: 0 }), 4000);
+      v.onloadedmetadata = () => done({ w: v.videoWidth, h: v.videoHeight, dur: Number.isFinite(v.duration) ? v.duration : 0 }); v.onerror = () => done({ w: 0, h: 0, dur: 0 }); v.src = url; }
+  });
+}
+const ERR = { too_large: "is over 20 MB, the limit for one file. Trim it or save it smaller (a 10-second 720p clip is about 5 MB), then add it again.",
+  unsupported_type: "isn't PNG, JPG, GIF, WebP, MP4, MOV or WebM. Save it in one of those formats and add it again, so it's kept exactly as it is.",
+  quota_or_state: "couldn't be stored: this plan's storage is full.", rate_limited: "wasn't added: too many uploads at once. Add it again in a moment.",
+  upstream_auth: "wasn't added. Reload the page or sign in again, then add it again." };
+async function addRefs(n, field, files) {
+  if (!assets) { refMsg(n, field, "Uploads work on the published page, for people who can edit it.", true); return; }
+  files = [...files];
+  if (!files.length) return;
+  const room = MAXREFS - state[n][field].length; if (room <= 0) { refMsg(n, field, `Up to ${MAXREFS} files here.`, true); return; }
+  const tray = comp(n, field).querySelector(".tray"), notes = [];
+  if (files.length > room) notes.push(`Only the first ${room} were added: up to ${MAXREFS} files here.`);
+  refMsg(n, field, "");
+  for (const f of files.slice(0, room)) {
+    const name = String(f.name || "file"), type = exactType(f);
+    if (!type) { notes.push(`“${name}” ${ERR.unsupported_type}`); continue; }
+    if (f.size > MAXBYTES) { notes.push(`“${name}” ${ERR.too_large}`); continue; }
+    const url = URL.createObjectURL(f), vid = type.startsWith("video/");
+    const ph = document.createElement("figure"); ph.className = "att busy";
+    ph.innerHTML = `<span class="thumb">${vid ? `<video src="${url}#t=0.2" muted playsinline preload="metadata"></video>` : `<img src="${url}" alt="">`}<span class="badge">Uploading…</span></span><div class="nm">${esc(name)}</div>`;
+    tray.appendChild(ph);
+    try {
+      const meta = await mediaMeta(f, type, url);
+      let r; try { r = await assets.upload(f, f.type === type ? undefined : { type }); }
+      catch (e) { if (e && e.code === "store_unavailable") { await new Promise(t => setTimeout(t, 1200)); r = await assets.upload(f, f.type === type ? undefined : { type }); } else throw e; }
+      if (window.__blobMap) window.__blobMap[r.id] = url;   // local tests only
+      ph.remove(); if (!window.__blobMap) URL.revokeObjectURL(url);
+      state[n][field] = [...state[n][field], { id: r.id, name: name.slice(0, 120), type, bytes: r.sizeBytes || f.size, w: meta.w, h: meta.h, dur: meta.dur }];
+      if (r.sizeBytes && r.sizeBytes !== f.size) notes.push(`“${name}” was stored at ${mb(r.sizeBytes)} instead of ${mb(f.size)}.`);
+      render(n); schedule(n, 0);
+    } catch (e) { ph.remove(); URL.revokeObjectURL(url); const code = e && e.code;
+      if (code === "not_granted" || code === "capability_disabled" || code === "capability_removed") { document.querySelectorAll(".attach").forEach(b => b.hidden = true); refMsg(n, field, "Uploads aren't available in this view.", true); return; }
+      notes.push(`“${name}” ${ERR[code] || "couldn't be uploaded. Add it again."}`); }
+  }
+  refMsg(n, field, notes.join(" "), notes.length > 0);
+}
+// ---------- full view (images and videos) and downloads
+const lb = $("#lb"), lbImg = lb.querySelector("img"), lbVid = lb.querySelector("video"); let lbCur = null;
+lb.querySelector(".lbdl").innerHTML = IC.dl + " Download";
+function openMedia(o) {
+  lbCur = o; stop(); ovStop();
+  lb.querySelector(".lbname").textContent = o.name || ""; lb.querySelector(".lbinfo").textContent = o.info || "";
+  const open = lb.querySelector(".lbopen"); if (o.openHref) { open.href = o.openHref; open.hidden = false; } else open.hidden = true;
+  if (o.kind === "video") {
+    lbImg.hidden = true; lbImg.removeAttribute("src"); lbVid.hidden = false; lbVid.src = o.src;
+    if (o.start) lbVid.addEventListener("loadedmetadata", () => { lbVid.currentTime = o.start; }, { once: true });
+    lbVid.play().catch(() => {});
+  } else { lbVid.pause(); lbVid.hidden = true; lbVid.removeAttribute("src"); lbImg.hidden = false; lbImg.src = o.src; lbImg.alt = o.name || ""; }
+  lb.hidden = false; lb.querySelector(".lbclose").focus();
+}
+const lbClose = () => { lb.hidden = true; lbVid.pause(); lbVid.removeAttribute("src"); lbImg.removeAttribute("src"); lbCur = null; };
+lb.addEventListener("click", e => { if (e.target.closest(".lbclose") || e.target === lb || e.target.classList.contains("lbstage")) lbClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !lb.hidden) lbClose(); });
+async function saveAs(src, filename) {
+  try { const r = await fetch(src); if (!r.ok) throw 0; const blob = await r.blob();
+    if (downloads) { await downloads.save({ filename, data: blob }); toast("Saved " + filename); return true; }
+    toast("Downloads work on the published page."); return false;
+  } catch (e) { if (e && e.code === "declined") return false; toast("Couldn't save " + filename + ". Try again."); return false; }
+}
+lb.querySelector(".lbdl").addEventListener("click", () => { if (lbCur) saveAs(lbCur.src, lbCur.filename || "file"); });
+function openRef(n, field, id) {
+  const r = state[n][field].find(x => x.id === id); if (!r) return; const src = blobUrl(r.id);
+  openMedia({ kind: isVideo(r) ? "video" : "image", src, name: r.name || "Reference file", filename: r.name || (isVideo(r) ? "reference.mp4" : "reference.png"), openHref: src,
+    info: [r.w && r.h ? `${r.w} × ${r.h}` : "", r.dur ? dur(r.dur) : "", r.bytes ? mb(r.bytes) : ""].filter(Boolean).join(" · ") });
+}
+box.addEventListener("click", e => {
+  const add = e.target.closest(".attach"); if (add) { add.closest(".composer").querySelector(".rfile").click(); return; }
+  const thumb = e.target.closest(".att[data-id]");
+  document.querySelectorAll(".att.confirm").forEach(t => { if (t !== thumb) t.classList.remove("confirm"); });
+  if (thumb) {
+    const cm = thumb.closest(".composer"), n = +cm.dataset.n, field = cm.dataset.field, id = thumb.dataset.id;
+    if (e.target.closest(".thumb")) { openRef(n, field, id); return; }
+    if (e.target.closest(".x")) { thumb.classList.add("confirm"); thumb.querySelector(".no").focus(); return; }
+    if (e.target.closest(".no")) { thumb.classList.remove("confirm"); return; }
+    if (e.target.closest(".yes")) { state[n][field] = state[n][field].filter(x => x.id !== id); render(n); schedule(n, 0); if (assets) assets.delete(id).catch(() => {}); return; }
+  }
+  const tile = e.target.closest(".ov");
+  if (tile && e.target.closest(".ovfull")) { openMedia({ kind: "video", src: tile.dataset.src, name: tile.dataset.name, filename: tile.dataset.file }); return; }
+  if (tile && e.target.closest(".ovdl")) { saveAs(tile.dataset.src, tile.dataset.file); return; }
+  const pf = e.target.closest(".pfull"); if (pf) { const b = D.beats.find(x => x.n === +pf.dataset.n); openMedia({ kind: "video", src: "media/clip.mp4", name: `Your take, from beat ${b.n} (${fmt(b.start)})`, filename: "your-take.mp4", start: b.start }); return; }
+  if (e.target.closest(".pdl")) { saveAs("media/clip.mp4", "your-take.mp4"); return; }
+});
+box.addEventListener("change", e => { if (!e.target.classList.contains("rfile")) return; const c = e.target.closest(".composer"); addRefs(+c.dataset.n, c.dataset.field, e.target.files); e.target.value = ""; });
+box.addEventListener("paste", e => { const c = e.target.closest(".composer"); if (!c) return; const files = [...(e.clipboardData && e.clipboardData.files || [])]; if (files.length) { e.preventDefault(); addRefs(+c.dataset.n, c.dataset.field, files); } });
+const dropTarget = e => { const m = e.target.closest(".beat-main"); if (!m) return null; const c = e.target.closest(".composer") || (e.target.closest(".ownplan") ? m.querySelector(".ownplan .composer") : m.querySelector(".composer")); return { m, c }; };
+box.addEventListener("dragover", e => { const t = dropTarget(e); if (!t) return; e.preventDefault(); document.querySelectorAll(".composer.drop").forEach(x => x !== t.c && x.classList.remove("drop")); t.c.classList.add("drop"); });
+box.addEventListener("dragleave", e => { const m = e.target.closest(".beat-main"); if (m && !m.contains(e.relatedTarget)) m.querySelectorAll(".composer.drop").forEach(x => x.classList.remove("drop")); });
+box.addEventListener("drop", e => { const t = dropTarget(e); if (!t) return; e.preventDefault(); t.c.classList.remove("drop"); addRefs(+t.c.dataset.n, t.c.dataset.field, e.dataTransfer.files); });
+// ---------- review: approve or ask for more changes
+box.addEventListener("click", e => {
+  const ap = e.target.closest(".approve"), mo = e.target.closest(".more"); if (!ap && !mo) return;
+  const n = +e.target.closest(".beat").id.slice(5), b = D.beats.find(x => x.n === n);
+  if (ap) state[n].approved = state[n].approved === b.rev.v ? null : b.rev.v;
+  else { state[n].approved = null; const ta = document.getElementById("note-" + n); ta.focus(); ta.scrollIntoView({ block: "center" }); }
+  render(n); schedule(n, 0);
+});
+// ---------- beat player (one shared video: your take, this beat's stretch)
+const vid = $("#player"); let active = null;
+function stop() { if (!active) return; vid.pause(); vid.hidden = true; document.body.appendChild(vid); active.el.querySelector(".track b").style.width = "0"; active = null; }
+box.addEventListener("click", e => {
+  const pb = e.target.closest(".playbtn"); if (!pb) return;
+  const n = +pb.parentElement.id.slice(3), b = D.beats.find(x => x.n === n);
+  if (active && active.n === n && !vid.paused) { vid.pause(); return; }
+  ovStop();
+  if (!active || active.n !== n) { stop(); active = { n, b, el: pb.parentElement }; pb.parentElement.insertBefore(vid, pb); vid.hidden = false; vid.currentTime = b.start; }
+  vid.play().catch(() => {});
+});
+vid.addEventListener("timeupdate", () => {
+  if (!active) return; const { b, el } = active;
+  if (vid.currentTime >= b.end - 0.03) { vid.pause(); vid.currentTime = b.start; }
+  el.querySelector(".track b").style.width = Math.max(0, Math.min(100, (vid.currentTime - b.start) / (b.end - b.start) * 100)) + "%";
+  el.querySelector(".tc").textContent = `${fmt(Math.max(b.start, vid.currentTime))} / ${fmt(b.end)}`;
+});
+// ---------- option previews (one shared video, moved into the tapped tile)
+const ov = document.createElement("video"); ov.playsInline = true; ov.preload = "auto"; let ovActive = null;
+function ovStop() { if (!ovActive) return; ov.pause(); ovActive.classList.remove("playing", "paused"); ovActive.querySelector(".ovbar b").style.width = "0"; ov.remove(); ovActive = null; }
+box.addEventListener("click", e => {
+  const btn = e.target.closest(".ovbtn"); if (!btn) return;
+  const tile = btn.parentElement;
+  if (ovActive === tile) { if (ov.paused) ov.play().catch(() => {}); else ov.pause(); return; }
+  ovStop(); stop();
+  ovActive = tile; ov.src = tile.dataset.src; tile.insertBefore(ov, btn); tile.classList.add("playing");
+  ov.play().catch(() => {});
+});
+ov.addEventListener("play", () => ovActive && ovActive.classList.remove("paused"));
+ov.addEventListener("pause", () => ovActive && ovActive.classList.add("paused"));
+ov.addEventListener("timeupdate", () => { if (ovActive && ov.duration) ovActive.querySelector(".ovbar b").style.width = Math.min(100, ov.currentTime / ov.duration * 100) + "%"; });
+ov.addEventListener("error", () => { if (ovActive) { ovActive.querySelector(".ovt").textContent = "Not ready"; ovStop(); } });
+// ---------- copy plan (text to the clipboard, files into a zip) and download all videos
+function beatVideo(b) {   // the clip this beat uses right now
+  const st = state[b.n];
+  if (b.rev) return { src: `rev/b${pad(b.n)}-v${b.rev.v}.mp4`, name: `videos/beat-${pad(b.n)}_revised-v${b.rev.v}${st.approved === b.rev.v ? "_approved" : ""}.mp4` };
+  if (st.pick === "own") return null;
+  const c = chosen(b) || b.options[0];
+  return { src: `opts/b${pad(b.n)}${c.letter.toLowerCase()}.mp4`, name: `videos/beat-${pad(b.n)}_option-${c.letter}.mp4` };
+}
+function beatRefs(b) {
+  const st = state[b.n], out = [];
+  st.ownRefs.forEach((r, k) => out.push({ id: r.id, name: `references/beat-${pad(b.n)}_own-plan_${k + 1}_${safe(r.name)}`, own: true }));
+  st.refs.forEach((r, k) => out.push({ id: r.id, name: `references/beat-${pad(b.n)}_changes_${k + 1}_${safe(r.name)}`, own: false }));
+  return out;
+}
+function planText() {
+  const isOwn = b => state[b.n].pick === "own" && state[b.n].own.trim();
+  const picked = D.beats.filter(b => chosen(b) || isOwn(b)).length, owns = D.beats.filter(isOwn).length;
+  const withRev = D.beats.filter(b => b.rev), appr = withRev.filter(b => state[b.n].approved === b.rev.v).length;
+  const lines = [`${D.title} — edit plan (${D.clip}, ${LEN.toFixed(1)} s, ${D.beats.length} beats)`,
+    `Picked by you: ${picked} of ${D.beats.length} beats${owns ? ` (${owns} with your own plan)` : ""}. The others stay on my pick (A).`,
+    ...(withRev.length ? [`Approved: ${appr} of ${withRev.length} revised scenes.`] : []),
+    `Files: references/ (your images and videos) and videos/ in the zip that comes with this plan.`,
+    `Made by @ond.finds · Instagram: https://www.instagram.com/ond.finds/ · TikTok: https://www.tiktok.com/@ond.finds`, ""];
+  D.beats.forEach(b => { const st = state[b.n], note = (st.note || "").trim(), descs = b.options.map(x => x.desc), refs = beatRefs(b), vd = beatVideo(b);
+    let head;
+    if (isOwn(b)) {
+      head = [`  Design: D · Your own plan`, ...st.own.trim().split(/\r?\n/).filter(l => l.trim()).map(l => "  " + l.trim()),
+        `  Reference files for your plan: ${refs.filter(i => i.own).map(i => i.name).join(", ") || "none"}`];
+    } else { const c = chosen(b) || b.options[0];
+      head = [`  Design: ${c.letter} · ${c.title} [${c.cat} · ${c.kind}] (${chosen(b) ? "your pick" : st.pick === "own" ? "my pick: your own plan is still empty" : "my pick"})`, `  ${c.desc}`]; }
+    const base = isOwn(b) ? "" : (chosen(b) || b.options[0]).desc;
+    let change = ""; if (note && !descs.includes(note)) change = base && note.startsWith(base) ? note.slice(base.length).trim() : note;
+    lines.push(`Beat ${b.n} (${fmt(b.start)}–${fmt(b.end)}): "${b.script}"`, ...head, `  Changes: ${change || "none"}`,
+      `  Reference files: ${refs.filter(i => !i.own).map(i => i.name).join(", ") || "none"}`,
+      ...(b.rev ? [`  Revised v${b.rev.v}: ${st.approved === b.rev.v ? "approved" : "not approved yet"}`] : []),
+      `  Video: ${vd ? vd.name : "none yet"}`, ""); });
+  return lines.join("\n");
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); return ok; }
+}
+async function fillZip(zip, jobs) {
+  let done = 0, missing = 0;
+  for (const [name, url] of jobs) {
+    try { const r = await fetch(url); if (!r.ok) throw 0; zip.file(name, await r.blob()); } catch (e) { missing++; }
+    $("#packmsg").textContent = `Preparing files… ${++done} of ${jobs.length}`;
+  }
+  return { blob: await zip.generateAsync({ type: "blob", compression: "STORE" }), count: jobs.length - missing, missing };
+}
+async function buildPack(text) {
+  const zip = new JSZip(); zip.file("plan.txt", text);
+  zip.file("CREDITS.txt", `Edit plan and workflow by @ond.finds\nInstagram: https://www.instagram.com/ond.finds/\nTikTok: https://www.tiktok.com/@ond.finds\n`);
+  zip.file("plan.json", JSON.stringify(D.beats.map(b => ({ beat: b.n, start: b.start, end: b.end, script: b.script, pick: state[b.n].pick, note: state[b.n].note,
+    own: state[b.n].own, refs: state[b.n].refs, ownRefs: state[b.n].ownRefs, approved: state[b.n].approved, rev: b.rev || null })), null, 1));
+  const jobs = []; D.beats.forEach(b => { beatRefs(b).forEach(i => jobs.push([i.name, blobUrl(i.id)])); const v = beatVideo(b); if (v) jobs.push([v.name, v.src]); });
+  return fillZip(zip, jobs);
+}
+const slug = () => (D.title || "edit").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+$("#copy").addEventListener("click", async () => {
+  const btn = $("#copy"), msg = $("#packmsg"), text = planText();
+  btn.disabled = true;
+  const copied = await copyText(text);
+  msg.textContent = copied ? "Plan copied." : "Couldn't copy the text.";
+  if (!downloads || typeof JSZip === "undefined") { msg.textContent += " The files download works on the published page."; btn.disabled = false; return; }
+  try {
+    const pack = await buildPack(text);
+    msg.textContent = "Save the files when asked…";
+    await downloads.save({ filename: slug() + "-plan.zip", data: pack.blob });
+    msg.textContent = `Plan copied and ${pack.count} files saved${pack.missing ? ` (${pack.missing} couldn't be read)` : ""}.`;
+  } catch (e) {
+    const code = e && e.code;
+    msg.textContent = (copied ? "Plan copied. " : "") + (code === "declined" ? "Files not saved." : code === "rate_limited" ? "A save is already open; try again in a moment." : "The files couldn't be saved in this view.");
+  }
+  btn.disabled = false;
+});
+$("#dlall").addEventListener("click", async () => {
+  const btn = $("#dlall"), msg = $("#packmsg"); btn.disabled = true;
+  if (!downloads || typeof JSZip === "undefined") { msg.textContent = "Downloads work on the published page."; btn.disabled = false; return; }
+  try {
+    const zip = new JSZip(), jobs = [["your-take.mp4", "media/clip.mp4"]];
+    D.beats.forEach(b => { b.options.forEach(o => jobs.push([`beat-${pad(b.n)}_option-${o.letter}_${safe(o.title)}.mp4`, `opts/b${pad(b.n)}${o.letter.toLowerCase()}.mp4`])); if (b.rev) jobs.push([`beat-${pad(b.n)}_revised-v${b.rev.v}.mp4`, `rev/b${pad(b.n)}-v${b.rev.v}.mp4`]); });
+    const pack = await fillZip(zip, jobs);
+    msg.textContent = "Save the videos when asked…";
+    await downloads.save({ filename: slug() + "-videos.zip", data: pack.blob });
+    msg.textContent = `${pack.count} videos saved${pack.missing ? ` (${pack.missing} couldn't be read)` : ""}.`;
+  } catch (e) { msg.textContent = (e && e.code === "declined") ? "Videos not saved." : "The videos couldn't be saved in this view."; }
+  btn.disabled = false;
+});
+</script>

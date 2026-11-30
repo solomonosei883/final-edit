@@ -1,0 +1,35 @@
+{
+  "name": "default brand (edit this file for a new brand)",
+  "usage": "White is the main colour, orange is the accent, blue is the supporting colour: use it a little (pills, bars, links, the 'cut-away' strip on the board).",
+  "font": {
+    "family": "Poppins",
+    "headline_weight": 800,
+    "body_weights": [
+      300,
+      400,
+      500,
+      600,
+      700
+    ],
+    "files_dir": "",
+    "note": "Optional: a folder with poppins-latin-<weight>-normal.woff2 files (Poppins is open source, SIL OFL; the Fontsource package ships these names). The board loads Poppins from Google Fonts, the video builder (fe_build.py \"font\" in the plan) needs the local files."
+  },
+  "colors": {
+    "white": "#FFFFFF",
+    "ink": "#121212",
+    "orange": "#FF6B00",
+    "orange_dark": "#C24E00",
+    "orange_pale": "#FFE3CC",
+    "blue": "#2F6BFF",
+    "blue_dark": "#1D4ED8",
+    "blue_pale": "#DCE6FF"
+  },
+  "video_palette": {
+    "bright": "orange",
+    "dark": "blue",
+    "pale": "blue_pale",
+    "white": "white",
+    "black": "ink",
+    "note": "Skylight tones: bright = orbs, highlight boxes, special words; dark = pills, bars; pale = tints and borders."
+  }
+}
